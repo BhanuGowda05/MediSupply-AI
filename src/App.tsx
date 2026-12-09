@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Menu } from 'lucide-react';
 import { Sidebar, NAV_ITEMS, NavItemId } from './components/Sidebar';
 import { DashboardView } from './components/DashboardView';
@@ -37,33 +37,50 @@ export function App() {
 
   const currentNav = NAV_ITEMS.find((item) => item.id === activeNav) ?? NAV_ITEMS[0];
 
-  const uniqueMedicineCount = new Set(
-    inventory.map((item) => item.medicineName.trim().toLowerCase())
-  ).size;
+  const uniqueMedicineCount = useMemo(
+    () =>
+      new Set(inventory.map((item) => item.medicineName.trim().toLowerCase()))
+        .size,
+    [inventory]
+  );
 
-  const atRiskStockoutsCount = computeStockoutPredictions(inventory).filter(
-    (p) => p.riskLevel === 'Critical' || p.riskLevel === 'High'
-  ).length;
+  const atRiskStockoutsCount = useMemo(
+    () =>
+      computeStockoutPredictions(inventory).filter(
+        (p) => p.riskLevel === 'Critical' || p.riskLevel === 'High'
+      ).length,
+    [inventory]
+  );
 
-  const expiringSoonCount = computeExpiryIntelligence(inventory).filter(
-    (e) => e.category === 'Critical' || e.category === 'Warning'
-  ).length;
+  const expiringSoonCount = useMemo(
+    () =>
+      computeExpiryIntelligence(inventory).filter(
+        (e) => e.category === 'Critical' || e.category === 'Warning'
+      ).length,
+    [inventory]
+  );
 
-  const proposals = generateTransferProposals(inventory).map((p) => ({
-    ...p,
-    status: proposalStatuses[p.id] ?? p.status,
-  }));
+  const proposals = useMemo(
+    () =>
+      generateTransferProposals(inventory).map((p) => ({
+        ...p,
+        status: proposalStatuses[p.id] ?? p.status,
+      })),
+    [inventory, proposalStatuses]
+  );
 
   const handleUpdateProposalStatus = (id: string, status: ProposalStatus) => {
     setProposalStatuses((prev) => ({ ...prev, [id]: status }));
   };
 
-  const procurementRecommendations = generateProcurementRecommendations(
-    inventory
-  ).map((r) => ({
-    ...r,
-    status: procurementStatuses[r.id] ?? r.status,
-  }));
+  const procurementRecommendations = useMemo(
+    () =>
+      generateProcurementRecommendations(inventory).map((r) => ({
+        ...r,
+        status: procurementStatuses[r.id] ?? r.status,
+      })),
+    [inventory, procurementStatuses]
+  );
 
   const handleUpdateProcurementStatus = (
     id: string,

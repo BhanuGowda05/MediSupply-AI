@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Pill,
   AlertTriangle,
@@ -54,6 +54,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [healthRiskFilter, setHealthRiskFilter] = useState<
     'ALL' | 'Critical' | 'Warning' | 'Safe'
   >('ALL');
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowReorderModal(false);
+        setShowExpiryModal(false);
+        setSelectedForecastItem(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const predictions = useMemo(
     () =>
@@ -769,7 +781,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* Reorder Now Modal */}
       {showReorderModal && (
-        <div className="modal-backdrop" onClick={() => setShowReorderModal(false)}>
+        <div
+          className="modal-backdrop"
+          onClick={() => setShowReorderModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Low Stock Medicines — Initiate Reorder"
+        >
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>Low Stock Medicines — Initiate Reorder</h3>
@@ -814,7 +832,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* Expiry Details Modal */}
       {showExpiryModal && (
-        <div className="modal-backdrop" onClick={() => setShowExpiryModal(false)}>
+        <div
+          className="modal-backdrop"
+          onClick={() => setShowExpiryModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Approaching Expiry Batches"
+        >
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>Approaching Expiry Batches</h3>
@@ -857,6 +881,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div
           className="modal-backdrop"
           onClick={() => setSelectedForecastItem(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${selectedForecastItem.medicineName} Stock Details`}
         >
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
